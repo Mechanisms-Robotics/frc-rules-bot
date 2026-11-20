@@ -3,7 +3,8 @@ import { z } from "zod";
 
 import { getPageImagePath, loadIndex } from "../retrieval/loadIndex.js";
 import { search, type ScoredChunk } from "../retrieval/search.js";
-import type { Chunk } from "../types.js";
+import type { Chunk, SeasonInfo } from "../types.js";
+import { planQuery, type QueryPlan } from "./planQuery.js";
 
 const ANSWER_MODEL = "claude-haiku-4-5-20251001";
 const TOP_K = 10;
@@ -43,6 +44,10 @@ export interface AnswerResult {
   answer: string;
   citations: Citation[];
   foundInDocuments: boolean;
+  // Seasons whose documents were searched (empty when none of the requested seasons is indexed).
+  searchedSeasons: number[];
+  // Seasons the question asked about that aren't indexed.
+  missingSeasons: number[];
 }
 
 export interface ConversationTurn {
@@ -56,7 +61,7 @@ function pageLabel(chunk: Chunk): string {
     : `${chunk.pageStart}-${chunk.pageEnd}`;
 }
 
-function buildSystemPrompt(): string {
+function buildSystemPrompt(currentSeason: number): string {
   return `You are a rules assistant for a FIRST Robotics Competition (FRC) team. Answer questions ONLY \
 using the numbered excerpts provided in the user message, which come from the official FRC \
 game manual and Team Updates.
@@ -64,13 +69,17 @@ game manual and Team Updates.
 Rules:
 1. Every factual claim in your answer must be followed by a citation marker like [1] or [2], \
 referring to the excerpt number(s) that support it.
-2. If excerpts disagree on a rule, prefer the excerpt with the higher precedence rank; if \
-precedence ranks tie, prefer the excerpt with the later effective date.
-3. If the excerpts do not contain enough information to answer confidently, set \
+2. Precedence only applies between excerpts from the same season. If excerpts from the same \
+season disagree on a rule, prefer the excerpt with the higher precedence rank; if precedence \
+ranks tie, prefer the excerpt with the later effective date. Excerpts from different seasons \
+describe different games and never override each other.
+3. Answer about the ${currentSeason} season unless the question asks about another season. When \
+your answer uses excerpts from more than one season, say which season each cited rule comes from.
+4. If the excerpts do not contain enough information to answer confidently, set \
 foundInDocuments to false and say so plainly in your answer rather than guessing or using \
 outside knowledge.
-4. Keep answers concise and direct -- this will be read in Slack.
-5. This may be a multi-turn conversation. Earlier turns are shown for context, but each \
+5. Keep answers concise and direct -- this will be read in Slack.
+6. This may be a multi-turn conversation. Earlier turns are shown for context, but each \
 turn's excerpts and citation markers are independent -- a marker like [1] always refers to \
 an excerpt listed in that same turn, never to an excerpt from an earlier turn. Only cite \
 excerpts provided in the current (final) user turn.
@@ -78,24 +87,55 @@ excerpts provided in the current (final) user turn.
 Always respond by calling the ${TOOL_NAME} tool.`;
 }
 
-function buildUserMessage(question: string, results: ScoredChunk[]): string {
+function buildUserMessage(question: string, results: ScoredChunk[], plan: QueryPlan): string {
   const excerpts = results
     .map((r, i) => {
       const c = r.chunk;
-      return `[Excerpt ${i + 1}] Source: ${c.docTitle}, p.${pageLabel(c)} (precedence rank ${
-        c.precedenceRank
-      }, effective ${c.effectiveDate})\n${c.text}`;
+      return `[Excerpt ${i + 1}] Source: ${c.docTitle}, p.${pageLabel(c)} (season ${c.season} ${
+        c.gameName
+      }, precedence rank ${c.precedenceRank}, effective ${c.effectiveDate})\n${c.text}`;
     })
     .join("\n\n");
 
-  return `${excerpts}\n\nQuestion: ${question}`;
+  // Without this, a comparison with an unindexed season gets refused outright instead of
+  // answered for the seasons we do have (the reply adds a missing-season note).
+  const missingNote =
+    plan.missingSeasons.length > 0
+      ? `\n\nNote: no documents are available for ${formatSeasonList(plan.missingSeasons)}. Answer ` +
+        `the part of the question you can for ${formatSeasonList(plan.searchSeasons)} from the ` +
+        `excerpts, say briefly that ${formatSeasonList(plan.missingSeasons)} isn't available, and set ` +
+        `foundInDocuments to true if the excerpts answer that part.`
+      : "";
+
+  return `${excerpts}\n\nQuestion: ${question}${missingNote}`;
 }
 
-function notFoundResult(): AnswerResult {
+function notFoundResult(searchedSeasons: number[], missingSeasons: number[]): AnswerResult {
   return {
     answer: "I couldn't find anything about that in the guiding documents I have access to.",
     citations: [],
     foundInDocuments: false,
+    searchedSeasons,
+    missingSeasons,
+  };
+}
+
+export function formatSeasonList(seasons: number[]): string {
+  if (seasons.length <= 1) return seasons.join("");
+  return `${seasons.slice(0, -1).join(", ")} and ${seasons[seasons.length - 1]}`;
+}
+
+// No requested season is indexed: say so rather than answering from the current season.
+function notIndexedResult(missingSeasons: number[], indexed: SeasonInfo[]): AnswerResult {
+  const available = indexed.map((s) => `${s.season} (${s.gameName})`).join(", ");
+  return {
+    answer:
+      `I don't have the ${formatSeasonList(missingSeasons)} FRC documents indexed yet, so I can't ` +
+      `answer questions about that season. I currently have: ${available}.`,
+    citations: [],
+    foundInDocuments: false,
+    searchedSeasons: [],
+    missingSeasons,
   };
 }
 
@@ -113,19 +153,18 @@ export async function answerQuestion(
   question: string,
   history: ConversationTurn[] = []
 ): Promise<AnswerResult> {
-  // Short follow-ups ("what about weight?") often lack enough signal on their own for
-  // embedding search -- lightly widen the retrieval query with the prior question.
-  const lastUserTurn = [...history].reverse().find((t) => t.role === "user");
-  const searchQuery =
-    question.trim().split(/\s+/).length < 8 && lastUserTurn
-      ? `${lastUserTurn.content} ${question}`
-      : question;
+  const index = loadIndex();
+  // The planner picks the seasons to search and rewrites the question into a standalone
+  // query in the manual's terms (this also covers short thread follow-ups).
+  const plan = await planQuery(question, history, index.meta.seasons, index.currentSeason);
+  if (plan.searchSeasons.length === 0) {
+    return notIndexedResult(plan.missingSeasons, index.meta.seasons);
+  }
 
-  // Current season only for now; the season planner chooses seasons in a later change.
-  const results = await search(searchQuery, TOP_K, [loadIndex().currentSeason]);
+  const results = await search(plan.searchQuery, TOP_K, plan.searchSeasons);
   const maxScore = results[0]?.rawScore ?? 0;
   if (maxScore < NOT_FOUND_SIMILARITY_THRESHOLD) {
-    return notFoundResult();
+    return notFoundResult(plan.searchSeasons, plan.missingSeasons);
   }
 
   const message = await getClient().messages.create({
@@ -135,10 +174,10 @@ export async function answerQuestion(
     // writing, and lower temperature noticeably reduced occasional short/degenerate
     // answers observed in testing.
     temperature: 0.3,
-    system: buildSystemPrompt(),
+    system: buildSystemPrompt(index.currentSeason),
     messages: [
       ...history.map((turn) => ({ role: turn.role, content: turn.content })),
-      { role: "user" as const, content: buildUserMessage(question, results) },
+      { role: "user" as const, content: buildUserMessage(question, results, plan) },
     ],
     tools: [
       {
@@ -188,7 +227,7 @@ export async function answerQuestion(
     (block): block is Anthropic.ToolUseBlock => block.type === "tool_use"
   );
   if (!toolUse) {
-    throw new Error("Model did not call the expected tool");
+    throw new Error(`Model did not call the expected tool (stop_reason: ${message.stop_reason})`);
   }
 
   const parsed = toolInputSchema.parse(toolUse.input);
@@ -222,5 +261,7 @@ export async function answerQuestion(
     answer: parsed.answer,
     citations,
     foundInDocuments: parsed.foundInDocuments,
+    searchedSeasons: plan.searchSeasons,
+    missingSeasons: plan.missingSeasons,
   };
 }

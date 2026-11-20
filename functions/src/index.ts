@@ -106,6 +106,8 @@ async function handleAppMention(event: SlackAppMentionEvent): Promise<void> {
       isThreadFollowUp: Boolean(event.thread_ts),
       questionLength: question.length,
       foundInDocuments: result.foundInDocuments,
+      seasons: result.searchedSeasons,
+      missingSeasons: result.missingSeasons,
       citationCount: result.citations.length,
       attachedImageCount: new Set(result.citations.map((c) => c.imagePath).filter(Boolean)).size,
     });
