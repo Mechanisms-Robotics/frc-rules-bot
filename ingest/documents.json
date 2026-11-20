@@ -1,1 +1,146 @@
-[]
+[
+  {
+    "id": "2026-game-manual",
+    "filename": "2026GameManual.pdf",
+    "title": "2026 REBUILT Game Manual (V0 - Kickoff)",
+    "category": "game_manual",
+    "effectiveDate": "2026-01-10",
+    "precedenceRank": 0
+  },
+  {
+    "id": "2026-tu-00",
+    "filename": "2026-TeamUpdate00.pdf",
+    "title": "2026 REBUILT Team Update 00",
+    "category": "team_update",
+    "effectiveDate": "2026-01-10",
+    "precedenceRank": 100
+  },
+  {
+    "id": "2026-tu-01",
+    "filename": "2026-TeamUpdate01.pdf",
+    "title": "2026 REBUILT Team Update 01",
+    "category": "team_update",
+    "effectiveDate": "2026-01-13",
+    "precedenceRank": 101
+  },
+  {
+    "id": "2026-tu-02",
+    "filename": "2026-TeamUpdate02.pdf",
+    "title": "2026 REBUILT Team Update 02",
+    "category": "team_update",
+    "effectiveDate": "2026-01-16",
+    "precedenceRank": 102
+  },
+  {
+    "id": "2026-tu-03",
+    "filename": "2026-TeamUpdate03.pdf",
+    "title": "2026 REBUILT Team Update 03",
+    "category": "team_update",
+    "effectiveDate": "2026-01-20",
+    "precedenceRank": 103
+  },
+  {
+    "id": "2026-tu-04",
+    "filename": "2026-TeamUpdate04.pdf",
+    "title": "2026 REBUILT Team Update 04",
+    "category": "team_update",
+    "effectiveDate": "2026-01-23",
+    "precedenceRank": 104
+  },
+  {
+    "id": "2026-tu-05",
+    "filename": "2026-TeamUpdate05.pdf",
+    "title": "2026 REBUILT Team Update 05",
+    "category": "team_update",
+    "effectiveDate": "2026-01-27",
+    "precedenceRank": 105
+  },
+  {
+    "id": "2026-tu-06",
+    "filename": "2026-TeamUpdate06.pdf",
+    "title": "2026 REBUILT Team Update 06",
+    "category": "team_update",
+    "effectiveDate": "2026-01-30",
+    "precedenceRank": 106
+  },
+  {
+    "id": "2026-tu-07",
+    "filename": "2026-TeamUpdate07.pdf",
+    "title": "2026 REBUILT Team Update 07",
+    "category": "team_update",
+    "effectiveDate": "2026-02-03",
+    "precedenceRank": 107
+  },
+  {
+    "id": "2026-tu-08",
+    "filename": "2026-TeamUpdate08.pdf",
+    "title": "2026 REBUILT Team Update 08",
+    "category": "team_update",
+    "effectiveDate": "2026-02-06",
+    "precedenceRank": 108
+  },
+  {
+    "id": "2026-tu-09",
+    "filename": "2026-TeamUpdate09.pdf",
+    "title": "2026 REBUILT Team Update 09",
+    "category": "team_update",
+    "effectiveDate": "2026-02-10",
+    "precedenceRank": 109
+  },
+  {
+    "id": "2026-tu-10",
+    "filename": "2026-TeamUpdate10.pdf",
+    "title": "2026 REBUILT Team Update 10",
+    "category": "team_update",
+    "effectiveDate": "2026-02-13",
+    "precedenceRank": 110
+  },
+  {
+    "id": "2026-tu-11",
+    "filename": "2026-TeamUpdate11.pdf",
+    "title": "2026 REBUILT Team Update 11",
+    "category": "team_update",
+    "effectiveDate": "2026-02-17",
+    "precedenceRank": 111
+  },
+  {
+    "id": "2026-tu-12",
+    "filename": "2026-TeamUpdate12.pdf",
+    "title": "2026 REBUILT Team Update 12",
+    "category": "team_update",
+    "effectiveDate": "2026-02-20",
+    "precedenceRank": 112
+  },
+  {
+    "id": "2026-tu-13",
+    "filename": "2026-TeamUpdate13.pdf",
+    "title": "2026 REBUILT Team Update 13",
+    "category": "team_update",
+    "effectiveDate": "2026-02-24",
+    "precedenceRank": 113
+  },
+  {
+    "id": "2026-tu-14",
+    "filename": "2026-TeamUpdate14.pdf",
+    "title": "2026 REBUILT Team Update 14",
+    "category": "team_update",
+    "effectiveDate": "2026-02-27",
+    "precedenceRank": 114
+  },
+  {
+    "id": "2026-tu-15",
+    "filename": "2026-TeamUpdate15.pdf",
+    "title": "2026 REBUILT Team Update 15",
+    "category": "team_update",
+    "effectiveDate": "2026-03-03",
+    "precedenceRank": 115
+  },
+  {
+    "id": "2026-tu-16",
+    "filename": "2026-TeamUpdate16.pdf",
+    "title": "2026 REBUILT Team Update 16",
+    "category": "team_update",
+    "effectiveDate": "2026-03-10",
+    "precedenceRank": 116
+  }
+]
