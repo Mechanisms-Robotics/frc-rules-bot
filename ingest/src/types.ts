@@ -40,14 +40,17 @@ export interface Chunk {
 export interface GoldenQuestion {
   id: string;
   question: string;
-  expectedDocId: string;
-  expectedPageRange: [number, number];
+  // Retrieval target; questions without one are end-to-end only (npm run test-answer).
+  expectedDocId?: string;
+  expectedPageRange?: [number, number];
   expectedAnswerContains: string[];
   // Seasons to search in the retrieval eval; defaults to the current season.
   seasons?: number[];
-  // End-to-end (test-answer) planner checks.
+  // End-to-end (test-answer) checks.
   expectedSeasons?: number[];
   expectNotIndexed?: boolean;
+  expectNotFound?: boolean;
+  history?: { role: "user" | "assistant"; content: string }[];
 }
 
 export interface IndexMeta {

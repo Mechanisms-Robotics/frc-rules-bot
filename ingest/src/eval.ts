@@ -19,7 +19,11 @@ function rangesOverlap(a: [number, number], bStart: number, bEnd: number): boole
 }
 
 async function main() {
-  const golden: GoldenQuestion[] = JSON.parse(await readFile(GOLDEN_QA_PATH, "utf-8"));
+  // Questions without a retrieval target are end-to-end only (npm run test-answer).
+  const golden = (JSON.parse(await readFile(GOLDEN_QA_PATH, "utf-8")) as GoldenQuestion[]).filter(
+    (q): q is GoldenQuestion & Required<Pick<GoldenQuestion, "expectedDocId" | "expectedPageRange">> =>
+      q.expectedDocId !== undefined && q.expectedPageRange !== undefined
+  );
   if (golden.length === 0) {
     console.log(`No questions in ${GOLDEN_QA_PATH} yet.`);
     return;
