@@ -5,6 +5,8 @@ export interface Chunk {
   category: string;
   precedenceRank: number;
   effectiveDate: string;
+  season: number;
+  gameName: string;
   pageStart: number;
   pageEnd: number;
   heading: string | null;
@@ -17,4 +19,11 @@ export interface IndexMeta {
   dimensions: number;
   chunkCount: number;
   builtAt: string;
+  // Indexed seasons, newest first; seasons[0] is the current season.
+  seasons: SeasonInfo[];
+}
+
+export interface SeasonInfo {
+  season: number;
+  gameName: string;
 }

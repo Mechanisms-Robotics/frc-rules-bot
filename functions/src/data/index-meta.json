@@ -1,0 +1,12 @@
+{
+  "model": "voyage-3.5",
+  "dimensions": 1024,
+  "chunkCount": 539,
+  "builtAt": "2026-11-20T01:10:25.133Z",
+  "seasons": [
+    {
+      "season": 2026,
+      "gameName": "REBUILT"
+    }
+  ]
+}

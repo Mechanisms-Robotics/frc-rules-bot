@@ -8,7 +8,7 @@ import { chunkDocument } from "./chunk.js";
 import { embedTexts } from "./embed.js";
 import { renderPageToPng } from "./renderPage.js";
 import { describePage } from "./visionDescribe.js";
-import type { Chunk, DocumentMeta, IndexMeta } from "./types.js";
+import type { Chunk, DocumentMeta, IndexMeta, SeasonInfo } from "./types.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INGEST_ROOT = path.resolve(__dirname, "..");
@@ -63,6 +63,24 @@ async function main() {
     );
     return;
   }
+
+  const missingSeason = documents.filter((d) => !Number.isInteger(d.season) || !d.gameName);
+  if (missingSeason.length > 0) {
+    throw new Error(
+      `documents.json entries missing season/gameName: ${missingSeason.map((d) => d.id).join(", ")}`
+    );
+  }
+  const seasonsByYear = new Map<number, string>();
+  for (const d of documents) {
+    const existing = seasonsByYear.get(d.season);
+    if (existing && existing !== d.gameName) {
+      throw new Error(`Season ${d.season} has conflicting gameName values: ${existing}, ${d.gameName}`);
+    }
+    seasonsByYear.set(d.season, d.gameName);
+  }
+  const seasons: SeasonInfo[] = [...seasonsByYear]
+    .map(([season, gameName]) => ({ season, gameName }))
+    .sort((a, b) => b.season - a.season);
 
   await mkdir(PAGES_DIR, { recursive: true });
 
@@ -127,6 +145,7 @@ async function main() {
     dimensions,
     chunkCount: allChunks.length,
     builtAt: new Date().toISOString(),
+    seasons,
   };
 
   await writeFile(path.join(DATA_DIR, "chunks.json"), JSON.stringify(allChunks, null, 2));

@@ -5,6 +5,8 @@ export interface DocumentMeta {
   category: string;
   effectiveDate: string; // ISO date
   precedenceRank: number;
+  season: number;
+  gameName: string;
   // Manual overrides for which pages get vision-assisted extraction, on top of the
   // automatic low-text-density heuristic.
   visionPageOverride?: {
@@ -26,6 +28,8 @@ export interface Chunk {
   category: string;
   precedenceRank: number;
   effectiveDate: string;
+  season: number;
+  gameName: string;
   pageStart: number;
   pageEnd: number;
   heading: string | null;
@@ -39,6 +43,11 @@ export interface GoldenQuestion {
   expectedDocId: string;
   expectedPageRange: [number, number];
   expectedAnswerContains: string[];
+  // Seasons to search in the retrieval eval; defaults to the current season.
+  seasons?: number[];
+  // End-to-end (test-answer) planner checks.
+  expectedSeasons?: number[];
+  expectNotIndexed?: boolean;
 }
 
 export interface IndexMeta {
@@ -46,4 +55,11 @@ export interface IndexMeta {
   dimensions: number;
   chunkCount: number;
   builtAt: string;
+  // Indexed seasons, newest first; seasons[0] is the current season.
+  seasons: SeasonInfo[];
+}
+
+export interface SeasonInfo {
+  season: number;
+  gameName: string;
 }
