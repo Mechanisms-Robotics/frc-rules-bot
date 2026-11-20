@@ -156,7 +156,7 @@ export async function answerQuestion(
   const index = loadIndex();
   // The planner picks the seasons to search and rewrites the question into a standalone
   // query in the manual's terms (this also covers short thread follow-ups).
-  const plan = await planQuery(question, history, index.meta.seasons, index.currentSeason);
+  const plan = await planQuery(question, history, index);
   if (plan.searchSeasons.length === 0) {
     return notIndexedResult(plan.missingSeasons, index.meta.seasons);
   }

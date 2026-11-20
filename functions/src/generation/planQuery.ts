@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
+import type { LoadedIndex } from "../retrieval/loadIndex.js";
 import type { SeasonInfo } from "../types.js";
 import type { ConversationTurn } from "./answerQuestion.js";
 
@@ -51,11 +52,25 @@ function knownSeasons(indexed: SeasonInfo[]): SeasonInfo[] {
     .sort((a, b) => b.season - a.season);
 }
 
-function buildSystemPrompt(currentSeason: number, indexed: SeasonInfo[]): string {
+function buildSystemPrompt(index: LoadedIndex): string {
+  const { currentSeason } = index;
+  const indexed = index.meta.seasons;
   const current = indexed.find((s) => s.season === currentSeason);
   const seasons = knownSeasons(indexed)
     .map((s) => `- ${s.season}: ${s.gameName}`)
     .join("\n");
+  // Users rarely use the manual's wording ("shoot FUEL out" vs. G405's "eject SCORING
+  // ELEMENTS from the FIELD"), and embedding search misses that gap. The rule titles let
+  // the planner find the manual's wording for what the user is asking about.
+  const ruleTitles = indexed
+    .map((s) => {
+      const titles = index.ruleTitles
+        .filter((r) => r.season === s.season)
+        .map((r) => `${r.code} ${r.title}`)
+        .join("\n");
+      return `${s.season} (${s.gameName}):\n${titles}`;
+    })
+    .join("\n\n");
 
   return `You prepare search queries for a FIRST Robotics Competition (FRC) rules bot. The \
 current season is ${currentSeason}${current ? ` (${current.gameName})` : ""}.
@@ -78,8 +93,14 @@ Then write searchQuery, a standalone search query for the latest question:
 wording. For example: "the ball" -> "FUEL", "game pieces" -> "SCORING ELEMENTS", "frame size" \
 -> "ROBOT PERIMETER", "climbing" -> "TOWER RUNG LEVEL", "the people at the driver station" -> \
 "DRIVE TEAM".
-3. Do not put years or game names in searchQuery.
-4. Keep it to one short sentence.
+3. If any rules below look relevant to the question, add their codes and titles to searchQuery \
+(for example "... G999 Example rule title"). Only add rules that plausibly answer the question; \
+add none if nothing fits.
+4. Do not put years or game names in searchQuery.
+5. Keep it short: one sentence plus any rule codes and titles.
+
+Rule titles from the indexed game manuals and Team Updates:
+${ruleTitles}
 
 Always respond by calling the ${TOOL_NAME} tool.`;
 }
@@ -100,9 +121,10 @@ function buildUserMessage(question: string, history: ConversationTurn[]): string
 export async function planQuery(
   question: string,
   history: ConversationTurn[],
-  indexed: SeasonInfo[],
-  currentSeason: number
+  index: LoadedIndex
 ): Promise<QueryPlan> {
+  const { currentSeason } = index;
+  const indexed = index.meta.seasons;
   const fallback: QueryPlan = { searchSeasons: [currentSeason], missingSeasons: [], searchQuery: question };
 
   try {
@@ -110,7 +132,7 @@ export async function planQuery(
       model: PLANNER_MODEL,
       max_tokens: 512,
       temperature: 0,
-      system: buildSystemPrompt(currentSeason, indexed),
+      system: buildSystemPrompt(index),
       messages: [{ role: "user", content: buildUserMessage(question, history) }],
       tools: [
         {
