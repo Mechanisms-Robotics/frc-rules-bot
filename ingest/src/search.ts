@@ -12,6 +12,7 @@ export interface LoadedIndex {
   meta: IndexMeta;
   chunks: Chunk[];
   vectors: Float32Array[];
+  currentSeason: number;
 }
 
 export async function loadIndex(): Promise<LoadedIndex> {
@@ -27,7 +28,7 @@ export async function loadIndex(): Promise<LoadedIndex> {
     vectors.push(flat.subarray(i * meta.dimensions, (i + 1) * meta.dimensions));
   }
 
-  return { meta, chunks, vectors };
+  return { meta, chunks, vectors, currentSeason: meta.seasons[0].season };
 }
 
 function cosineSim(a: Float32Array, b: Float32Array): number {
@@ -44,18 +45,56 @@ function cosineSim(a: Float32Array, b: Float32Array): number {
 
 export interface ScoredChunk {
   chunk: Chunk;
+  // Season-weighted score, used for ranking.
   score: number;
+  // Plain cosine similarity, used for the not-found threshold.
+  rawScore: number;
+}
+
+// When several seasons are searched (only when a question asks about a prior season),
+// each year back multiplies an excerpt's score by this factor, so the current season
+// ranks first unless an older excerpt is clearly more relevant.
+const SEASON_DECAY = 0.85;
+// Every searched season keeps at least this many excerpts, so a comparison question
+// ("what changed since 2025?") always sees both sides despite the decay.
+const MIN_PER_SEASON = 2;
+
+function selectTopK(sorted: ScoredChunk[], topK: number, seasons: number[]): ScoredChunk[] {
+  const picked = new Set<ScoredChunk>();
+  if (seasons.length > 1) {
+    for (const season of seasons) {
+      sorted
+        .filter((r) => r.chunk.season === season)
+        .slice(0, MIN_PER_SEASON)
+        .forEach((r) => picked.add(r));
+    }
+  }
+  for (const r of sorted) {
+    if (picked.size >= topK) break;
+    picked.add(r);
+  }
+  return [...picked].sort((a, b) => b.score - a.score);
 }
 
 export async function search(
   index: LoadedIndex,
   question: string,
-  topK: number
+  topK: number,
+  seasons: number[]
 ): Promise<ScoredChunk[]> {
+  const candidates = index.chunks
+    .map((chunk, i) => ({ chunk, i }))
+    .filter(({ chunk }) => seasons.includes(chunk.season));
+  if (candidates.length === 0) return [];
+
   const { embeddings } = await embedTexts([question], "query");
   const q = embeddings[0];
 
-  const scored = index.chunks.map((chunk, i) => ({ chunk, score: cosineSim(q, index.vectors[i]) }));
+  const scored = candidates.map(({ chunk, i }) => {
+    const rawScore = cosineSim(q, index.vectors[i]);
+    const score = rawScore * SEASON_DECAY ** (index.currentSeason - chunk.season);
+    return { chunk, score, rawScore };
+  });
   scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, topK);
+  return selectTopK(scored, topK, seasons);
 }

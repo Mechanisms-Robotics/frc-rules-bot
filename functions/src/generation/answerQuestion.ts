@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
-import { getPageImagePath } from "../retrieval/loadIndex.js";
+import { getPageImagePath, loadIndex } from "../retrieval/loadIndex.js";
 import { search, type ScoredChunk } from "../retrieval/search.js";
 import type { Chunk } from "../types.js";
 
@@ -121,8 +121,9 @@ export async function answerQuestion(
       ? `${lastUserTurn.content} ${question}`
       : question;
 
-  const results = await search(searchQuery, TOP_K);
-  const maxScore = results[0]?.score ?? 0;
+  // Current season only for now; the season planner chooses seasons in a later change.
+  const results = await search(searchQuery, TOP_K, [loadIndex().currentSeason]);
+  const maxScore = results[0]?.rawScore ?? 0;
   if (maxScore < NOT_FOUND_SIMILARITY_THRESHOLD) {
     return notFoundResult();
   }

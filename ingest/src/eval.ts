@@ -31,7 +31,7 @@ async function main() {
   const rows: string[] = [];
 
   for (const q of golden) {
-    const results = await search(index, q.question, TOP_K);
+    const results = await search(index, q.question, TOP_K, q.seasons ?? [index.currentSeason]);
     const hitRank = results.findIndex(
       (r) =>
         r.chunk.docId === q.expectedDocId &&

@@ -25,6 +25,8 @@ export interface LoadedIndex {
   meta: IndexMeta;
   chunks: Chunk[];
   vectors: Float32Array[];
+  // The newest indexed season; questions default to it.
+  currentSeason: number;
 }
 
 let cached: LoadedIndex | null = null;
@@ -42,6 +44,6 @@ export function loadIndex(): LoadedIndex {
     vectors.push(flat.subarray(i * meta.dimensions, (i + 1) * meta.dimensions));
   }
 
-  cached = { meta, chunks, vectors };
+  cached = { meta, chunks, vectors, currentSeason: meta.seasons[0].season };
   return cached;
 }
