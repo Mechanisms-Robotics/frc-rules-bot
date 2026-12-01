@@ -4,8 +4,8 @@
     "question": "What is the maximum weight of a robot, not counting bumpers?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      74,
-      74
+      78,
+      78
     ],
     "expectedAnswerContains": [
       "115"
@@ -19,8 +19,8 @@
     "question": "How much can the robot weigh with its bumpers on?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      86,
-      86
+      90,
+      90
     ],
     "expectedAnswerContains": [
       "135"
@@ -31,8 +31,8 @@
     "question": "What is the largest ROBOT PERIMETER and height allowed in the starting configuration?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      75,
-      75
+      79,
+      79
     ],
     "expectedAnswerContains": [
       "110",
@@ -44,8 +44,8 @@
     "question": "How far can a robot extend beyond its robot perimeter?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      75,
-      75
+      79,
+      79
     ],
     "expectedAnswerContains": [
       "12"
@@ -56,8 +56,8 @@
     "question": "How high off the floor does bumper padding have to be?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      85,
-      85
+      89,
+      89
     ],
     "expectedAnswerContains": [
       "2.5",
@@ -69,8 +69,8 @@
     "question": "How thick does the foam padding in bumpers need to be?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      82,
-      82
+      86,
+      86
     ],
     "expectedAnswerContains": [
       "2.25"
@@ -81,8 +81,8 @@
     "question": "How many drive motors is a robot allowed to have?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      90,
-      90
+      94,
+      94
     ],
     "expectedAnswerContains": [
       "4"
@@ -93,8 +93,8 @@
     "question": "What kind of battery does the robot have to use?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      92,
-      92
+      96,
+      96
     ],
     "expectedAnswerContains": [
       "sealed lead acid",
@@ -107,8 +107,8 @@
     "question": "How long is the autonomous period?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      62,
-      62
+      64,
+      64
     ],
     "expectedAnswerContains": [
       "20 seconds"
@@ -119,8 +119,8 @@
     "question": "Can a team member reach into the field during a match?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      53,
-      53
+      55,
+      55
     ],
     "expectedAnswerContains": [
       "VERBAL WARNING"
@@ -131,8 +131,8 @@
     "question": "What are yellow and red cards used for?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      48,
-      48
+      49,
+      49
     ],
     "expectedAnswerContains": [
       "YELLOW CARD"
@@ -168,8 +168,8 @@
     "question": "How high are the tower rungs off the floor?",
     "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      26,
-      26
+      27,
+      27
     ],
     "expectedAnswerContains": [
       "27",
@@ -216,10 +216,10 @@
   {
     "id": "g413-flex-expansion",
     "question": "If a robot component flexes and makes the robot extend in more than one direction, is that a penalty?",
-    "expectedDocId": "2026-tu-14",
+    "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      3,
-      3
+      67,
+      67
     ],
     "expectedAnswerContains": [
       "1.5"
@@ -228,10 +228,10 @@
   {
     "id": "r409-bumper-moving-parts",
     "question": "Can bumpers have parts that move?",
-    "expectedDocId": "2026-tu-02",
+    "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      2,
-      2
+      91,
+      91
     ],
     "expectedAnswerContains": [
       "during the MATCH"
@@ -240,10 +240,10 @@
   {
     "id": "initiate-contact-definition",
     "question": "What counts as initiating contact with an opponent robot?",
-    "expectedDocId": "2026-tu-16",
+    "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      1,
-      1
+      70,
+      70
     ],
     "expectedAnswerContains": [
       "direction of travel"
@@ -252,10 +252,10 @@
   {
     "id": "eject-fuel-from-field",
     "question": "Is a robot allowed to shoot FUEL out of the field?",
-    "expectedDocId": "2026-tu-01",
+    "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      2,
-      2
+      65,
+      65
     ],
     "expectedAnswerContains": [
       "OUTPOST"
@@ -264,10 +264,10 @@
   {
     "id": "propulsion-motor-non-carpet",
     "question": "Does a motor that moves the robot by pushing on non-carpeted field elements count as a propulsion motor?",
-    "expectedDocId": "2026-tu-01",
+    "expectedDocId": "2026-game-manual",
     "expectedPageRange": [
-      2,
-      2
+      94,
+      94
     ],
     "expectedAnswerContains": [
       "non-carpeted"
