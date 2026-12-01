@@ -37,7 +37,7 @@ ONLINE (Firebase Cloud Function, one process per cold start)
 
 **Key design decisions**, for anyone wondering why this doesn't look like a typical RAG
 app:
-- **No vector database.** One season of FRC documents is about 540 chunks, and three seasons
+- **No vector database.** One season of FRC documents is about 400–550 chunks, and three seasons
   would still be under ~2,000. Brute-force cosine similarity over that is comfortably under 10ms
   in Node (see `functions/src/retrieval/search.ts`). A vector DB service would add cost, an
   account to manage, and a second thing that can drift out of sync with the deployed code, for
@@ -119,9 +119,9 @@ top-K results for each one (searching each question's `seasons`, default the cur
 season), and fails below 80%. This is what catches retrieval regressions when chunk size,
 overlap, or the similarity threshold changes, or when new documents shift things around.
 Run it after every `build-index`, before deploying. The 2026 set has 22 retrieval
-questions (robot, game, and arena rules, vision-described tables, and Team Update
-precedence cases) plus 4 end-to-end cases that only `test-answer` runs (planner season
-checks and an out-of-scope question).
+questions (robot, game, and arena rules, vision-described tables, and five rules that a Team
+Update changed, now checked against the final manual) plus 4 end-to-end cases that only
+`test-answer` runs (planner season checks and an out-of-scope question).
 
 ### Adding documents: a new Team Update or a new season
 
@@ -149,7 +149,10 @@ checks and an out-of-scope question).
    seasons that aren't indexed).
 3. `npm run build-index` (regenerates `functions/src/data/*`). Skim the vision output for
    diagram-heavy pages: add them to `visionPageOverride.include` if the 400-character rule
-   missed them (the 2026 manual needs 67 such pages), or to `exclude` for boilerplate pages.
+   missed them (the 2026 manual needs 64 such pages), or to `exclude` for boilerplate pages.
+   Each described page gets a PNG in `functions/src/data/pages/`; `build-index` doesn't delete
+   old ones, and the bot attaches any `{docId}-p{page}.png` that exists, so when page numbers
+   shift (e.g. a new manual revision), delete the old PNGs before rebuilding.
 4. `npm run eval` — fix any regressions before moving on. For a new season, add golden
    questions for it (with `seasons`) and cross-season ones; retune `SEASON_DECAY` /
    `MIN_PER_SEASON` in **both** `search.ts` copies if needed.
@@ -157,12 +160,18 @@ checks and an out-of-scope question).
    committed, not gitignored, so changes are diffable).
 6. Deploy (see [Deployment](#deployment)).
 
-**Revised Game Manuals.** The indexed 2026 manual is **V0 - Kickoff** (2026-01-10). FIRST
-later publishes revised manuals with Team Updates folded in, at the same URL. If you replace
-V0 with a revision, that revision already contains every Team Update up to its date, so
-either keep V0, or drop the folded-in Team Updates (or give the revision an `effectiveDate`
-and rank that sit after them) so the index doesn't hold duplicate, conflicting versions of
-the same rule.
+**During a season vs. after it.** FIRST publishes the Kickoff manual (V0), then Team Updates
+through the season, and periodically re-publishes the manual at the same URL with the updates
+folded in (its page footers say e.g. `Version: TU22`).
+- **While a season is running,** index the Kickoff manual (rank `0`) plus each Team Update as
+  its own document (rank `100 + N`). New updates are then a metadata edit, and the
+  precedence rule picks the latest version of each rule.
+- **Once the season is over,** replace all of that with the final revised manual alone. It's
+  the official end-of-season rulebook in one document that anyone can download. This is what
+  the 2026 index does (`Version: TU22`, effective 2026-04-21).
+- **Never mix** a revised manual with the Team Updates it already includes: the index would
+  hold two versions of the same rule, and the Team Update's higher rank would make the older
+  one win if a later update changed it again.
 
 **Splitting a combined Team Update PDF.** FIRST also publishes all of a season's Team
 Updates as one combined PDF, newest first. Each update should be indexed as its own
@@ -186,10 +195,8 @@ document (its own rank and date), so split it:
    joined in order, matches `pdftotext` of the original (whitespace-normalized).
 
 Do this in a scratch directory and copy only the split files into `ingest/documents/`,
-so the combined file isn't indexed twice. The 2026 page map (34-page combined file, as
-downloaded for the current index): TU15 1–2 · TU14 3–6 · TU13 7–10 · TU12 11–13 · TU11 14 ·
-TU10 15 · TU09 16 · TU08 17–18 · TU07 19 · TU06 20–21 · TU05 22–23 · TU04 24 · TU03 25–26 ·
-TU02 27–28 · TU01 29–31 · TU00 32–34. TU16 was published as a separate 1-page file.
+so the combined file isn't indexed twice. FIRST keeps adding to the combined file all
+season, so re-map its pages every time you download it.
 
 ### Document sources
 
@@ -197,14 +204,15 @@ The PDFs are not in git, so anyone rebuilding the index needs to download them:
 
 | Documents | `ingest/documents/` files | Source |
 |---|---|---|
-| 2026 REBUILT Game Manual | `2026GameManual.pdf` | <https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf> ⚠ |
-| 2026 Team Updates 00–15 | `2026-TeamUpdate00.pdf` … `2026-TeamUpdate15.pdf` (split, see above) | <https://firstfrc.blob.core.windows.net/frc2026/Manual/TeamUpdates/REBUILT_TeamUpdate-Combined.pdf> |
-| 2026 Team Update 16 | `2026-TeamUpdate16.pdf` | <https://firstfrc.blob.core.windows.net/frc2026/Manual/TeamUpdates/REBUILT_TeamUpdate16.pdf> |
+| 2026 REBUILT Game Manual, final (`Version: TU22`, 166 pages) | `2026GameManual.pdf` | <https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf> |
 
-⚠ That URL now serves a **revised** manual (checked 2026-12-01: last modified 2026-05-07),
-not the V0 Kickoff version the index was built from. See *Revised Game Manuals* above
-before rebuilding with it. The combined Team Update file may also have grown since; re-map
-its pages before splitting.
+Checked 2026-12-01: that URL serves the TU22 revision (last modified 2026-05-07). If the
+file you download isn't TU22 (check a page footer), the golden page numbers and the vision
+page list in `documents.json` may no longer line up. For reference, the 2026 Team Updates
+are at `https://firstfrc.blob.core.windows.net/frc2026/Manual/TeamUpdates/` (the combined
+file is `REBUILT_TeamUpdate-Combined.pdf`, single updates `REBUILT_TeamUpdateNN.pdf`); they
+aren't indexed, since the final manual includes them. Future seasons follow the same
+`frcYYYY` pattern; confirm the links on FIRST's site when a season starts.
 
 ## Answer generation (local testing)
 
@@ -311,8 +319,8 @@ that got a "don't have 2024" reply. Search Cloud Logging for
 
 ## Status
 
-Built and tested locally, not yet deployed: the 2026 REBUILT index (Game Manual V0 plus
-Team Updates 00–16), season-aware retrieval, the season planner, and precedence-aware
+Built and tested locally, not yet deployed: the 2026 REBUILT index (the final TU22 Game
+Manual), season-aware retrieval, the season planner, and precedence-aware
 answers with validated citations. See [TODO.md](./TODO.md) for the remaining deployment,
 cutover, and follow-up steps (indexing 2025 REEFSCAPE and 2024 CRESCENDO is the main one).
 

@@ -153,6 +153,10 @@ never override each other.
 Adding a new Team Update is then just one entry in a metadata file. Nobody has to rewrite
 instructions by hand.
 
+Once a season is over, FIRST publishes a final version of the manual with every Team Update
+already folded in, and we switch to just that one document. That's why the 2026 documents
+list has a single entry.
+
 ### Why do some answers include a picture?
 
 Not everything in these documents is text. Field drawings, robot size limits, and

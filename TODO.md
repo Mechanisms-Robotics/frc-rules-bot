@@ -25,19 +25,23 @@ Remaining steps to get RulesBot live and retire the old bot. Commands are in
 - [ ] Delete the old bot's Gemini API key in Google AI Studio
 - [ ] Delete the local `functions/.env` and `functions/.runtimeconfig.json` (they hold the old
       bot's credentials)
-- [ ] Decide what to do with the old Vertex AI Search data store and `gs://frcllm-documents`
-      bucket in GCP project `frcllm` (unused by either bot)
+- [ ] Delete the old Vertex AI Search data store (`frc-llm_1767988823468`) and the
+      `gs://frcllm-documents` bucket in GCP project `frcllm`; neither bot uses them, and the
+      data store can keep billing while idle
 
 ## Documents
-- [ ] Decide whether to keep indexing the 2026 Game Manual V0 or switch to the latest revision
-      (FIRST's download URL now serves a revised manual; see README, *Revised Game Manuals*)
-- [ ] Index 2025 REEFSCAPE and 2024 CRESCENDO (manual + final Team Updates), add cross-season
+- [ ] 2027 kickoff (January 2027): index the 2027 Kickoff manual, then each Team Update as it
+      comes out (see README, *During a season vs. after it*); add 2027 golden questions. 2026
+      becomes a prior season automatically
+- [ ] Index 2025 REEFSCAPE and 2024 CRESCENDO (final revised manual of each), add cross-season
       golden questions, and tune `SEASON_DECAY` / `MIN_PER_SEASON`
 - [ ] Check the deploy bundle size once all three seasons are indexed; move
       `functions/src/data/**` to Git LFS if the repo gets heavy
 
 ## Joint follow-ups with best-bot
 - [ ] Port seasons, the season planner, and the per-season precedence rule back to best-bot
+- [ ] Port the vision description fix to best-bot (`max_tokens` 1024 → 4096 and the values-first
+      prompt in `ingest/src/visionDescribe.ts`), then rebuild its index and re-run its eval
 - [ ] Upgrade both repos together: `@anthropic-ai/sdk` 1.x (API `2026-10-21`), current Haiku /
       Sonnet models, remove `temperature` (not supported on the new models)
 - [ ] Rate-limit and timeout hardening for Anthropic/Voyage calls
