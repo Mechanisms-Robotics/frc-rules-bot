@@ -7,9 +7,13 @@ const VISION_MODEL = "claude-sonnet-5";
 const PROMPT = `This is a page from a FIRST Robotics Competition (FRC) rules/reference document. \
 Describe anything on this page that conveys information a team would need but that plain \
 text extraction would miss or garble: diagrams, field drawings, dimensioned parts, tables, \
-charts, scoring diagrams, or figures. Be specific and factual (dimensions, part names, \
-colors, quantities, spatial relationships) -- this description will be used to answer \
-teams' rules questions, so accuracy matters more than prose quality. If the page is purely \
+charts, scoring diagrams, or figures. Lead with the facts: every table's rows with their \
+column values, and every dimension, quantity, point value, and label in the figures. Then add \
+spatial relationships or colors only where they carry meaning (e.g. which ALLIANCE, where a \
+zone sits on the field), not visual styling such as arrow or highlight colors. Don't repeat \
+paragraphs of body text that are already readable as plain text. This description will be \
+used to answer teams' rules questions, so accuracy and completeness of the values matter \
+more than prose. If the page is purely \
 decorative or a title/copyright block with no substantive content, respond with exactly: \
 NO_SUBSTANTIVE_CONTENT`;
 
@@ -26,7 +30,7 @@ function getClient(): Anthropic {
 export async function describePage(pngBuffer: Buffer): Promise<string | null> {
   const message = await getClient().messages.create({
     model: VISION_MODEL,
-    max_tokens: 1024,
+    max_tokens: 4096,
     messages: [
       {
         role: "user",
