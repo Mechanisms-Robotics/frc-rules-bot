@@ -1,44 +1,62 @@
-# CLAUDE.md
+# frc-rules-bot (RulesBot)
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+A Slack bot that answers FIRST Robotics Competition (FRC) rules questions from the
+season's Game Manual and Team Updates, with cited sources. It is a port of best-bot
+(`~/Projects/best-bot`) plus multi-season support. See [README.md](./README.md) for
+architecture and operational details, or [STUDENTS.md](./STUDENTS.md) for a plain-English
+explanation of the project.
 
-## What this is
+## Conventions
 
-A Slack bot (Firebase Cloud Function) that answers questions about FIRST Robotics Competition (FRC) Game Manuals and Team Updates. It answers by sending the raw PDF rule documents as file context to the Gemini API on every query — there is no vector store or embeddings pipeline; "search" is just Gemini reading the uploaded PDFs directly.
+- **Commits use [Conventional Commits](https://www.conventionalcommits.org/) (semantic commits)** —
+  e.g. `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`. Apply this to every commit in
+  this repo, not just feature work.
+- **Before every commit, verify no secrets are being committed** — review the actual diff of
+  everything staged (not just filenames) for API keys (Anthropic, Voyage, Slack), tokens, or
+  `.env` contents, even in files that look innocuous. This matters especially here since
+  `functions/` and `ingest/` both read secrets locally via `.env` / `.secret.local` (see their
+  `.env.example` files), and `functions/.runtimeconfig.json` from the pre-migration bot may
+  still hold live credentials — never let any of these or a copy-pasted key make it into a commit.
+- **Before every commit that changes the architecture** (new/changed pipeline stages,
+  data flow, storage/retrieval approach, model choice, season handling, or any other design
+  decision documented in `STUDENTS.md`), update `STUDENTS.md` in the same commit. It's the
+  plain-English explanation for team members new to programming, and it goes stale
+  silently if it's not kept in lockstep with the actual system — a routine code change
+  doesn't need it touched, but anything that would also warrant a README architecture
+  update does.
+- **Stay aligned with best-bot.** Differences from best-bot should trace to FRC wording or the
+  season work. Model IDs, SDK version, and the Node version are bumped in both repos together.
+  The duplicated `search.ts` / `types.ts` in `ingest/` and `functions/` are intentional (as in
+  best-bot); change both copies together.
 
-All code lives under `functions/` (the Firebase Functions source root); the repo root only holds Firebase/Slack config.
+## Architecture in brief
+
+- **`ingest/`** (offline CLI, not deployed): PDFs in `ingest/documents/` (gitignored) plus
+  metadata in `ingest/documents.json` → text extraction, vision descriptions of low-text pages,
+  chunking, Voyage embeddings → `functions/src/data/` (committed: `chunks.json`,
+  `embeddings.f32`, `index-meta.json`, `pages/*.png`).
+- **`functions/`** (Firebase Cloud Function `slackEvents`): verifies Slack signatures, fetches
+  thread history, runs the **season planner** (`generation/planQuery.ts`, Haiku) to pick
+  seasons and rewrite the question into a standalone query in the manual's terms, searches the
+  in-memory index filtered to those seasons (`retrieval/search.ts`), and answers with Claude
+  (`generation/answerQuestion.ts`) using validated citations.
+- **Seasons:** every document and chunk carries `season` / `gameName`. The current season is the
+  newest indexed one (`index-meta.json` → `seasons[0]`), not a config value. Precedence
+  (`precedenceRank`, then `effectiveDate`) applies only within a season: Game Manual rank `0`,
+  Team Update N rank `100 + N`.
 
 ## Commands
 
-Run from `functions/`:
+`ingest/` (needs `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` in `ingest/.env`, and poppler's
+`pdftoppm`):
+- `npm run build-index` — rebuild `functions/src/data/` (billed: Voyage + Sonnet vision)
+- `npm run query -- [--season 2026] "question"` — show top retrieval results
+- `npm run eval` — golden-set retrieval regression check (must stay ≥ 80%)
+- `npm run typecheck`
 
-- `yarn build` — compile TypeScript (`src/` → `lib/`)
-- `yarn build:watch` — compile on change
-- `yarn serve` — build, then run the Firebase emulator for this function
-- `yarn shell` — build, then open `firebase functions:shell` for interactive invocation
-- `yarn deploy` — `firebase deploy --only functions`
-- `yarn logs` — tail deployed function logs (`firebase functions:log`)
-- `yarn sync-docs` — re-upload all PDFs in `functions/documents/` to the Gemini Files API and rewrite `knowledgeBase.json` (does not deploy)
-- `yarn sync-and-deploy` — `sync-docs` then `deploy`; the standard way to publish new/changed rule PDFs
-- `yarn files:list` / `yarn files:delete <name>` — inspect/remove files currently uploaded to the Gemini Files API (`src/tools/manageFiles.ts`)
+`functions/` (secrets in `functions/.secret.local`):
+- `npm run test-answer` / `npm run test-answer -- "question"` — end-to-end answers incl. planner checks (billed)
+- `npm run typecheck`, `npm run build`, `npm run deploy`, `npm run logs`
 
-There is no test suite or linter configured (`firebase-functions-test` is a listed dependency but unused).
-
-Requires Node 22 (`functions/.nvmrc`) and a `functions/.env` with `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `GEMINI_API_KEY` (see README for the full setup flow).
-
-## Architecture
-
-**Request flow** (`src/index.ts`): a single Cloud Function `slackEvents` wraps a Slack Bolt `App` behind an `ExpressReceiver` mounted at `/`. On `app_mention`, it strips the bot mention from the text, adds a `thinking_face` reaction, calls `askGeminiWithContext` with the query and the full list of knowledge-base file URIs, then replies in-thread with the answer and removes the reaction. Retried Slack events (`context.retryNum`) are ignored via middleware to avoid duplicate replies.
-
-**Knowledge base** (`src/knowledgeBase.json`, generated): a flat JSON array of Gemini File API URIs (`files/xxx`), produced by `sync-docs` and loaded at function cold-start in `index.ts`. This file is committed to `src/` and copied to `lib/` at build time — both copies must stay in sync, which `syncDocs.ts` handles by writing to both `KNOWLEDGE_BASE_FILE_SRC` and `KNOWLEDGE_BASE_FILE_LIB`.
-
-**Gemini integration** (`src/geminiService.ts`):
-- `uploadManual` uploads one PDF to the Gemini Files API and polls until it leaves `PROCESSING` state.
-- `askGeminiWithContext` is the main entry point: builds a `generateContent` call from the file URIs plus a hardcoded system instruction, then falls back through models on failure:
-  - **Expired/missing files** (404/403): calls `refreshContext`, which re-uploads every PDF in `documentsDir` (bundled into the deployed function at `functions/documents/`, not re-read from `knowledgeBase.json`) and retries once with the new URIs. This is a *lazy* refresh — it only happens in response to a failed query, since Gemini File API uploads expire after 48 hours and there is no scheduled re-sync.
-  - **Quota/overload** (429/503): cascades `gemini-2.5-flash` (or `GEMINI_MODEL` env override) → `gemini-2.5-flash-lite`.
-- The system instruction encodes rule precedence: higher-numbered Team Updates override lower-numbered ones and the base Game Manual, and documents may be either individual Team Update PDFs or combined multi-update files — the model is expected to parse update numbers out of PDF content itself, there is no structured metadata for this.
-
-**Config loading**: both Slack credentials and `GEMINI_API_KEY` are read from `process.env` first, falling back to `functions.config()` (the deprecated Firebase runtime config), to support both local `.env` development and (older) deployed config.
-
-**Tools** (`src/tools/`, run via `ts-node`, not part of the deployed function): `syncDocs.ts` (full delete-then-reupload sync), `manageFiles.ts` (list/delete individual Gemini files), `testBot.ts`, `listModels.ts`.
+There is no unit test framework (matching best-bot); `eval` and `test-answer` are the checks.
+Node 22 (`functions/.nvmrc`, `engines.node`).
