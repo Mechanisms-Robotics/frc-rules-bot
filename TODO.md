@@ -41,7 +41,8 @@ Remaining steps to get RulesBot live and retire the old bot. Commands are in
 ## Joint follow-ups with best-bot
 - [ ] Port seasons, the season planner, and the per-season precedence rule back to best-bot
 - [ ] Port the vision description fix to best-bot (`max_tokens` 1024 → 4096 and the values-first
-      prompt in `ingest/src/visionDescribe.ts`), then rebuild its index and re-run its eval
+      prompt in `ingest/src/visionDescribe.ts`) and the stale page-image cleanup at the end of
+      `ingest/src/buildIndex.ts`, then rebuild its index and re-run its eval
 - [ ] Upgrade both repos together: `@anthropic-ai/sdk` 1.x (API `2026-10-21`), current Haiku /
       Sonnet models, remove `temperature` (not supported on the new models)
 - [ ] Rate-limit and timeout hardening for Anthropic/Voyage calls

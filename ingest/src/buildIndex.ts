@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "dotenv/config";
@@ -83,6 +83,8 @@ async function main() {
     .sort((a, b) => b.season - a.season);
 
   await mkdir(PAGES_DIR, { recursive: true });
+  // Page images written by this build; anything else in PAGES_DIR is removed at the end.
+  const writtenPageImages = new Set<string>();
 
   const allChunks: Chunk[] = [];
   for (const doc of documents) {
@@ -104,7 +106,9 @@ async function main() {
           console.log(`     vision progress: ${done}/${visionPages.length}`);
         }
         if (description) {
-          await writeFile(path.join(PAGES_DIR, `${doc.id}-p${page}.png`), png);
+          const imageName = `${doc.id}-p${page}.png`;
+          await writeFile(path.join(PAGES_DIR, imageName), png);
+          writtenPageImages.add(imageName);
           pages[page - 1].lines.push({
             text: `[Visual content description] ${description}`,
             fontSize: 1, // neutral -- never trip the font-size heading heuristic
@@ -155,6 +159,17 @@ async function main() {
   console.log(
     `Wrote ${allChunks.length} chunks (${dimensions} dims, model ${model}) to ${DATA_DIR}`
   );
+
+  // The bot attaches any {docId}-p{page}.png that exists, so an image left over from an
+  // earlier build (e.g. before a manual revision renumbered its pages) would be attached to
+  // the wrong citation. Every build regenerates every document, so anything not written
+  // above is stale. Done only after the index is written, so a failed build keeps the old
+  // images that match the old index.
+  const stale = (await readdir(PAGES_DIR)).filter(
+    (f) => f.endsWith(".png") && !writtenPageImages.has(f)
+  );
+  await Promise.all(stale.map((f) => rm(path.join(PAGES_DIR, f))));
+  if (stale.length > 0) console.log(`Removed ${stale.length} stale page image(s)`);
 }
 
 main().catch((err) => {

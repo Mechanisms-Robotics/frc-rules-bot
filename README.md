@@ -150,9 +150,12 @@ Update changed, now checked against the final manual) plus 4 end-to-end cases th
 3. `npm run build-index` (regenerates `functions/src/data/*`). Skim the vision output for
    diagram-heavy pages: add them to `visionPageOverride.include` if the 400-character rule
    missed them (the 2026 manual needs 64 such pages), or to `exclude` for boilerplate pages.
-   Each described page gets a PNG in `functions/src/data/pages/`; `build-index` doesn't delete
-   old ones, and the bot attaches any `{docId}-p{page}.png` that exists, so when page numbers
-   shift (e.g. a new manual revision), delete the old PNGs before rebuilding.
+   Each described page gets a PNG in `functions/src/data/pages/`. Once the index is written,
+   `build-index` deletes any PNG it didn't write in that run, since the bot attaches any
+   `{docId}-p{page}.png` that exists and a leftover image would get attached to the wrong
+   citation after pages are renumbered. Descriptions vary a little between runs (a borderline
+   page may or may not be described), so re-run `eval` after every rebuild, even when no
+   documents changed.
 4. `npm run eval` — fix any regressions before moving on. For a new season, add golden
    questions for it (with `seasons`) and cross-season ones; retune `SEASON_DECAY` /
    `MIN_PER_SEASON` in **both** `search.ts` copies if needed.
