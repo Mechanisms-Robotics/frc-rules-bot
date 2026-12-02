@@ -6,7 +6,7 @@
   },
   "features": {
     "bot_user": {
-      "display_name": "rulesbot",
+      "display_name": "RulesBot",
       "always_online": true
     }
   },
