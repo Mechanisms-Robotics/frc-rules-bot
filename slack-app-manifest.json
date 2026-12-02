@@ -24,7 +24,7 @@
   },
   "settings": {
     "event_subscriptions": {
-      "request_url": "https://us-central1-<PROJECT_ID>.cloudfunctions.net/slackEvents",
+      "request_url": "https://us-central1-frc-bot-bb1cc.cloudfunctions.net/slackEvents",
       "bot_events": ["app_mention"]
     },
     "org_deploy_enabled": false,

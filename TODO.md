@@ -4,9 +4,10 @@ Remaining steps to get RulesBot live and retire the old bot. Commands are in
 [README.md](./README.md) (Deployment, Slack app).
 
 ## Deploy RulesBot
-- [ ] Create a new Firebase project (Blaze plan, required for Secret Manager)
-- [ ] Add `.firebaserc` with the project ID, and set the request URL in `slack-app-manifest.json`
-      (`https://us-central1-<PROJECT_ID>.cloudfunctions.net/slackEvents`)
+- [ ] Create a new Firebase project (Blaze plan, required for Secret Manager): `frc-bot-bb1cc`
+      created; confirm it's on Blaze
+- [x] Add `.firebaserc` with the project ID, and set the request URL in `slack-app-manifest.json`
+      (`https://us-central1-frc-bot-bb1cc.cloudfunctions.net/slackEvents`)
 - [ ] Create the Slack app from `slack-app-manifest.json`, install it to the workspace, and copy
       the bot token and signing secret
 - [ ] Set the four secrets with `firebase functions:secrets:set` (`ANTHROPIC_API_KEY`,

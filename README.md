@@ -244,7 +244,7 @@ precedence respected, no short or degenerate answers.
 `rulesbot`), its scopes, and event subscriptions — import it at
 [api.slack.com/apps](https://api.slack.com/apps) → **Create New App** → **From an app
 manifest**. Its request URL must point at the deployed function
-(`https://us-central1-<PROJECT_ID>.cloudfunctions.net/slackEvents`). If you update the
+(`https://us-central1-frc-bot-bb1cc.cloudfunctions.net/slackEvents`). If you update the
 manifest on an already-installed app (e.g. adding a scope), Slack requires reinstalling the
 app to the workspace before the new scope takes effect — editing the manifest alone isn't
 enough.
