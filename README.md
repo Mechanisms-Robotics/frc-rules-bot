@@ -110,7 +110,8 @@ npm run eval                         # run the golden Q&A retrieval regression c
 
 `build-index` calls Voyage for embeddings and Claude Sonnet for vision descriptions of
 pages with under 400 characters of extractable text (or pages listed in a document's
-`visionPageOverride.include`); a full rebuild of the 2026 documents costs well under $1.
+`visionPageOverride.include`); a full rebuild of the 2026
+manual costs about $1.10 (measured December 2026, mostly the Sonnet vision descriptions).
 
 `ingest/golden-qa.json` is the accuracy safety net: hand-written real questions,
 each with the document/page they should retrieve from and (loosely) expected answer
