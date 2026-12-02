@@ -240,11 +240,13 @@ precedence respected, no short or degenerate answers.
 
 ## Slack app
 
-`slack-app-manifest.json` (repo root) defines the app (**RulesBot**, display name
-`rulesbot`), its scopes, and event subscriptions — import it at
-[api.slack.com/apps](https://api.slack.com/apps) → **Create New App** → **From an app
-manifest**. Its request URL must point at the deployed function
-(`https://us-central1-<PROJECT_ID>.cloudfunctions.net/slackEvents`). If you update the
+`slack-app-manifest.json` (repo root) defines the app (**RulesBot**), its scopes, and event
+subscriptions. The team's existing RulesBot app (which served the earlier Gemini-based bot)
+is reused: apply this manifest in its **App Manifest** editor at
+[api.slack.com/apps](https://api.slack.com/apps). For a fresh workspace, use **Create New
+App** → **From an app manifest** instead. Its request URL must point at the deployed function
+(`https://us-central1-frc-bot-bb1cc.cloudfunctions.net/slackEvents`), and Slack verifies it
+when the manifest is saved, so deploy the function first. If you update the
 manifest on an already-installed app (e.g. adding a scope), Slack requires reinstalling the
 app to the workspace before the new scope takes effect — editing the manifest alone isn't
 enough.
