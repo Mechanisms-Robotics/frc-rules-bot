@@ -1,42 +1,41 @@
 # TODO
 
-Remaining steps to get RulesBot live and retire the old bot. Commands are in
+RulesBot is live (since 2026-12-02 UTC). Remaining: retire the old bot, then the follow-ups
+below. Commands are in
 [README.md](./README.md) (Deployment, Slack app).
 
-## Deploy RulesBot
-- [ ] Create a new Firebase project (Blaze plan, required for Secret Manager): `frc-bot-bb1cc`
-      created; confirm it's on Blaze
+## Deploy RulesBot (done 2026-12-02 UTC)
+- [x] Create a new Firebase project on the Blaze plan: `frc-bot-bb1cc`
 - [x] Add `.firebaserc` with the project ID, and set the request URL in `slack-app-manifest.json`
       (`https://us-central1-frc-bot-bb1cc.cloudfunctions.net/slackEvents`)
-- [ ] Set the four secrets with `firebase functions:secrets:set` (`ANTHROPIC_API_KEY`,
-      `VOYAGE_API_KEY`, `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`), piping through `tr -d '\n'`.
-      The Slack values come from the existing RulesBot app (Basic Information → Signing
-      Secret; OAuth & Permissions → Bot User OAuth Token)
-- [ ] `cd functions && npm run deploy` (users see no change yet: Slack still sends events to
-      the old function)
+- [x] Set the four secrets with `firebase functions:secrets:set`. `ANTHROPIC_API_KEY` and
+      `VOYAGE_API_KEY` are copies of best-bot's (spend for both bots shows up on the same
+      keys); the Slack values come from the existing RulesBot app
+- [x] `cd functions && npm run deploy`, and set the container image cleanup policy
+      (`firebase functions:artifacts:setpolicy`)
 
-## Cut over (existing RulesBot Slack app; old function in Firebase project `frcllm-37cab`)
-- [ ] In the RulesBot app's **App Manifest** editor, apply `slack-app-manifest.json` and save.
-      This switches the request URL to the new function (Slack verifies it on save) and
-      changes scopes: adds `channels:history`, `groups:history`, `files:write`; drops
-      `files:read`
-- [ ] Reinstall the app to the workspace to approve the new scopes; if the Bot User OAuth Token
-      changed, update the `SLACK_BOT_TOKEN` secret and redeploy
-- [ ] Confirm Event Subscriptions shows the new request URL as **Verified** and the
-      `app_mention` bot event is still listed
-- [ ] In a channel: one question, one thread follow-up, and one 2024 question (expect the
-      "don't have the 2024 documents" reply)
-- [ ] Check `firebase functions:log --only slackEvents --json` for `app_mention_handled` with
-      `outcome: "answered"` and `seasons`
-- [ ] **Rollback, if needed:** set the request URL back to
-      `https://us-central1-frcllm-37cab.cloudfunctions.net/slackEvents` (the old bot answers
-      again; leave the new scopes, the old bot doesn't mind them)
+## Cut over (done 2026-12-02 UTC)
+- [x] Apply `slack-app-manifest.json` in the existing RulesBot app's **App Manifest** editor
+      (new request URL; adds `channels:history`, `groups:history`, `files:write`)
+- [x] Reinstall the app for the new scopes (the bot token didn't change)
+- [x] Test in a channel: a question, a thread follow-up, and a 2024 question (not-indexed
+      reply); all logged as `app_mention_handled` with `outcome: "answered"`
 
-## Retire the old bot (after a few days without problems)
+**Rollback, until the old bot is retired:** set the RulesBot app's Event Subscriptions request
+URL back to `https://us-central1-frcllm-37cab.cloudfunctions.net/slackEvents`. The old bot
+answers again; the new scopes don't affect it.
+
+## Retire the old bot (after a few days without problems, around 2026-12-05 or later)
 - [ ] `firebase functions:delete slackEvents --project frcllm-37cab`
 - [ ] Delete the old bot's Gemini API key in Google AI Studio
-- [ ] Delete the local `functions/.env` and `functions/.runtimeconfig.json` (they hold the old
-      bot's credentials; the Slack values in them stay valid, since the app is reused)
+- [ ] Delete the old bot's local credential files, `.env.old-gemini-bot` and
+      `.env.old-gemini-bot.runtimeconfig.json` at the repo root. They were moved out of
+      `functions/` because Firebase loads `functions/.env` at deploy time and tried to deploy
+      them as plain environment variables. The Slack values in them stay valid, since the app
+      is reused
+- [ ] Delete the older source archive under `slackEvents/` in Cloud Storage bucket
+      `gcf-v2-sources-949488116941-us-central1` (project `frc-bot-bb1cc`); the first, failed
+      deploy probably uploaded the old credential files in it. Keep the newest archive
 - [ ] Delete the old Vertex AI Search data store (`frc-llm_1767988823468`) and the
       `gs://frcllm-documents` bucket in GCP project `frcllm`; neither bot uses them, and the
       data store can keep billing while idle
