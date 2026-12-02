@@ -1,32 +1,48 @@
-# Project Setup TODO
+# TODO
 
-## Google Cloud Platform (GCP) & Vertex AI
-- [x] **Create GCP Project**: `frcllm` & `frcllm-37cab` (Firebase)
-- [x] **Enable APIs**: Vertex AI, Discovery Engine, Cloud Functions, Cloud Build, Artifact Registry.
-- [x] **Agent Builder (Vertex AI Search)**:
-    - [x] Data Store: Switched to GCS Bucket `gs://frcllm-documents` (ID: `frc-llm_1767988823468`)
-    - [x] Collection ID: `default_collection`
-- [x] **IAM Roles**: `Discovery Engine Viewer` and `Storage Object Viewer` granted to Service Account.
+Remaining steps to get RulesBot live and retire the old bot. Commands are in
+[README.md](./README.md) (Deployment, Slack app).
 
-## Firebase Setup
-- [x] **Install CLI**: `npm install -g firebase-tools`
-- [x] **Login**: `firebase login`
-- [x] **Initialize**: `firebase use frcllm-37cab`
-- [x] **Environment Configuration**: Complete (Slack tokens and Vertex IDs set).
+## Deploy RulesBot
+- [ ] Create a new Firebase project (Blaze plan, required for Secret Manager)
+- [ ] Add `.firebaserc` with the project ID, and set the request URL in `slack-app-manifest.json`
+      (`https://us-central1-<PROJECT_ID>.cloudfunctions.net/slackEvents`)
+- [ ] Create the Slack app from `slack-app-manifest.json`, install it to the workspace, and copy
+      the bot token and signing secret
+- [ ] Set the four secrets with `firebase functions:secrets:set` (`ANTHROPIC_API_KEY`,
+      `VOYAGE_API_KEY`, `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`), piping through `tr -d '\n'`
+- [ ] `cd functions && npm run deploy`
+- [ ] Confirm the Event Subscriptions request URL shows **Verified** in the Slack app config
+- [ ] In a test channel: one question, one thread follow-up, and one 2024 question (expect the
+      "don't have the 2024 documents" reply)
+- [ ] Check `firebase functions:log --only slackEvents --json` for `app_mention_handled` with
+      `outcome: "answered"` and `seasons`
 
-## Slack App Configuration
-- [x] **Create App**: Completed via Slack API Dashboard.
-- [x] **Import Manifest**: Completed using `manifest.json`.
-- [x] **Install to Workspace**: Completed.
-- [x] **Get Secrets**: Completed and configured in Firebase.
-- [x] **Subscribe to Events**: Verified and pointing to `https://us-central1-frcllm-37cab.cloudfunctions.net/slackEvents`.
+## Cut over from the old bot (KnowledgeBot, Firebase project `frcllm-37cab`)
+- [ ] Invite `@rulesbot` to the real channels; remove `@KnowledgeBot` from them
+- [ ] `firebase functions:delete slackEvents --project frcllm-37cab`
+- [ ] Uninstall and delete the KnowledgeBot Slack app (revokes its token)
+- [ ] Delete the old bot's Gemini API key in Google AI Studio
+- [ ] Delete the local `functions/.env` and `functions/.runtimeconfig.json` (they hold the old
+      bot's credentials)
+- [ ] Delete the old Vertex AI Search data store (`frc-llm_1767988823468`) and the
+      `gs://frcllm-documents` bucket in GCP project `frcllm`; neither bot uses them, and the
+      data store can keep billing while idle
 
-## Local Development & Deployment
-- [x] **Install Dependencies**: `yarn install` completed.
-- [x] **Build**: `yarn build` (tsc) verified.
-- [x] **Local Debugging**: `testVertex.ts` script created and verified.
-- [x] **Deploy**: Successfully deployed to Firebase Functions.
+## Documents
+- [ ] 2027 kickoff (January 2027): index the 2027 Kickoff manual, then each Team Update as it
+      comes out (see README, *During a season vs. after it*); add 2027 golden questions. 2026
+      becomes a prior season automatically
+- [ ] Index 2025 REEFSCAPE and 2024 CRESCENDO (final revised manual of each), add cross-season
+      golden questions, and tune `SEASON_DECAY` / `MIN_PER_SEASON`
+- [ ] Check the deploy bundle size once all three seasons are indexed; move
+      `functions/src/data/**` to Git LFS if the repo gets heavy
 
-## Ongoing / Maintenance
-- [ ] **Custom Titles**: (Optional) Use `metadata.jsonl` if filenames aren't sufficient.
-- [ ] **Summaries**: Monitor Vertex AI console to ensure summaries are enabled once indexing is complete.
+## Joint follow-ups with best-bot
+- [ ] Port seasons, the season planner, and the per-season precedence rule back to best-bot
+- [ ] Port the vision description fix to best-bot (`max_tokens` 1024 → 4096 and the values-first
+      prompt in `ingest/src/visionDescribe.ts`) and the stale page-image cleanup at the end of
+      `ingest/src/buildIndex.ts`, then rebuild its index and re-run its eval
+- [ ] Upgrade both repos together: `@anthropic-ai/sdk` 1.x (API `2026-10-21`), current Haiku /
+      Sonnet models, remove `temperature` (not supported on the new models)
+- [ ] Rate-limit and timeout hardening for Anthropic/Voyage calls

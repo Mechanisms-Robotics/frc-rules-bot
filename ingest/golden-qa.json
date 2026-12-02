@@ -1,0 +1,326 @@
+[
+  {
+    "id": "robot-weight-limit",
+    "question": "What is the maximum weight of a robot, not counting bumpers?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
+    "expectedAnswerContains": [
+      "115"
+    ],
+    "expectedSeasons": [
+      2026
+    ]
+  },
+  {
+    "id": "robot-weight-with-bumpers",
+    "question": "How much can the robot weigh with its bumpers on?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      90,
+      90
+    ],
+    "expectedAnswerContains": [
+      "135"
+    ]
+  },
+  {
+    "id": "starting-config-size",
+    "question": "What is the largest ROBOT PERIMETER and height allowed in the starting configuration?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      79,
+      79
+    ],
+    "expectedAnswerContains": [
+      "110",
+      "30"
+    ]
+  },
+  {
+    "id": "horizontal-extension-limit",
+    "question": "How far can a robot extend beyond its robot perimeter?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      79,
+      79
+    ],
+    "expectedAnswerContains": [
+      "12"
+    ]
+  },
+  {
+    "id": "bumper-zone-height",
+    "question": "How high off the floor does bumper padding have to be?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      89,
+      89
+    ],
+    "expectedAnswerContains": [
+      "2.5",
+      "5.75"
+    ]
+  },
+  {
+    "id": "bumper-padding-depth",
+    "question": "How thick does the foam padding in bumpers need to be?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      86,
+      86
+    ],
+    "expectedAnswerContains": [
+      "2.25"
+    ]
+  },
+  {
+    "id": "propulsion-motor-count",
+    "question": "How many drive motors is a robot allowed to have?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      94,
+      94
+    ],
+    "expectedAnswerContains": [
+      "4"
+    ]
+  },
+  {
+    "id": "robot-battery",
+    "question": "What kind of battery does the robot have to use?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      96,
+      96
+    ],
+    "expectedAnswerContains": [
+      "sealed lead acid",
+      "SLA",
+      "12V"
+    ]
+  },
+  {
+    "id": "auto-period-length",
+    "question": "How long is the autonomous period?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      64,
+      64
+    ],
+    "expectedAnswerContains": [
+      "20 seconds"
+    ]
+  },
+  {
+    "id": "reach-into-field",
+    "question": "Can a team member reach into the field during a match?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      55,
+      55
+    ],
+    "expectedAnswerContains": [
+      "VERBAL WARNING"
+    ]
+  },
+  {
+    "id": "yellow-red-cards",
+    "question": "What are yellow and red cards used for?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      49,
+      49
+    ],
+    "expectedAnswerContains": [
+      "YELLOW CARD"
+    ]
+  },
+  {
+    "id": "fuel-size",
+    "question": "How big is a FUEL ball and how much does it weigh?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      32,
+      32
+    ],
+    "expectedAnswerContains": [
+      "5.91"
+    ]
+  },
+  {
+    "id": "hub-opening",
+    "question": "How high is the HUB opening and how wide is it?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      23,
+      23
+    ],
+    "expectedAnswerContains": [
+      "72",
+      "41.7"
+    ]
+  },
+  {
+    "id": "tower-rung-heights",
+    "question": "How high are the tower rungs off the floor?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      27,
+      27
+    ],
+    "expectedAnswerContains": [
+      "27",
+      "45",
+      "63"
+    ]
+  },
+  {
+    "id": "apriltag-size",
+    "question": "How big are the AprilTags on the field?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      33,
+      33
+    ],
+    "expectedAnswerContains": [
+      "8.125"
+    ]
+  },
+  {
+    "id": "tower-level3-points",
+    "question": "How many points is a robot at LEVEL 3 of the tower worth?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      47,
+      47
+    ],
+    "expectedAnswerContains": [
+      "30"
+    ]
+  },
+  {
+    "id": "tower-level1-auto-points",
+    "question": "How many points does a robot get for reaching LEVEL 1 of the tower in auto?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      47,
+      47
+    ],
+    "expectedAnswerContains": [
+      "15"
+    ]
+  },
+  {
+    "id": "g413-flex-expansion",
+    "question": "If a robot component flexes and makes the robot extend in more than one direction, is that a penalty?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      67,
+      67
+    ],
+    "expectedAnswerContains": [
+      "1.5"
+    ]
+  },
+  {
+    "id": "r409-bumper-moving-parts",
+    "question": "Can bumpers have parts that move?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      91,
+      91
+    ],
+    "expectedAnswerContains": [
+      "during the MATCH"
+    ]
+  },
+  {
+    "id": "initiate-contact-definition",
+    "question": "What counts as initiating contact with an opponent robot?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      70,
+      70
+    ],
+    "expectedAnswerContains": [
+      "direction of travel"
+    ]
+  },
+  {
+    "id": "eject-fuel-from-field",
+    "question": "Is a robot allowed to shoot FUEL out of the field?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      65,
+      65
+    ],
+    "expectedAnswerContains": [
+      "OUTPOST"
+    ]
+  },
+  {
+    "id": "propulsion-motor-non-carpet",
+    "question": "Does a motor that moves the robot by pushing on non-carpeted field elements count as a propulsion motor?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      94,
+      94
+    ],
+    "expectedAnswerContains": [
+      "non-carpeted"
+    ]
+  },
+  {
+    "id": "planner-unindexed-season",
+    "question": "What was the robot weight limit in 2024?",
+    "expectedAnswerContains": [
+      "2024"
+    ],
+    "expectedSeasons": [
+      2024
+    ],
+    "expectNotIndexed": true
+  },
+  {
+    "id": "planner-cross-season",
+    "question": "How did the robot weight limit change since REEFSCAPE?",
+    "expectedAnswerContains": [
+      "115"
+    ],
+    "expectedSeasons": [
+      2025,
+      2026
+    ]
+  },
+  {
+    "id": "planner-thread-follow-up",
+    "question": "and with bumpers?",
+    "expectedAnswerContains": [
+      "135"
+    ],
+    "expectedSeasons": [
+      2026
+    ],
+    "history": [
+      {
+        "role": "user",
+        "content": "What is the robot weight limit?"
+      },
+      {
+        "role": "assistant",
+        "content": "The ROBOT weight must not exceed 115.0lb (52.16kg), not counting BUMPERS and battery. [1]"
+      }
+    ]
+  },
+  {
+    "id": "out-of-scope",
+    "question": "How do I file my taxes?",
+    "expectedAnswerContains": [
+      "couldn't find"
+    ],
+    "expectNotFound": true
+  }
+]
