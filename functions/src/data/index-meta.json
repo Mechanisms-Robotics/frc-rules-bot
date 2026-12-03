@@ -1,12 +1,20 @@
 {
   "model": "voyage-3.5",
   "dimensions": 1024,
-  "chunkCount": 392,
-  "builtAt": "2026-12-01T23:52:41.995Z",
+  "chunkCount": 1227,
+  "builtAt": "2026-12-03T21:43:00.195Z",
   "seasons": [
     {
       "season": 2026,
       "gameName": "REBUILT"
+    },
+    {
+      "season": 2025,
+      "gameName": "REEFSCAPE"
+    },
+    {
+      "season": 2024,
+      "gameName": "CRESCENDO"
     }
   ]
 }

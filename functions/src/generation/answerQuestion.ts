@@ -73,13 +73,21 @@ referring to the excerpt number(s) that support it.
 season disagree on a rule, prefer the excerpt with the higher precedence rank; if precedence \
 ranks tie, prefer the excerpt with the later effective date. Excerpts from different seasons \
 describe different games and never override each other.
-3. Answer about the ${currentSeason} season unless the question asks about another season. When \
+3. Text between "[Blue box: guidance, not rule text]" and "[End blue box]" comes from the \
+manual's blue boxes: warnings, notes, examples, the reasoning behind a rule, and suggested \
+"best practices" for meeting it. Blue boxes help interpret a rule but do not carry the weight \
+of the rule itself, and if a blue box conflicts with a rule, the rule wins. Base what is \
+required or prohibited on rule text only. Never present blue-box content as a requirement: \
+every sentence that uses it must say so, e.g. "The manual's guidance suggests...", "As an \
+example, the manual notes...", or "The manual recommends... (guidance, not a rule)". Don't \
+copy the bracketed blue-box markers themselves into your answer.
+4. Answer about the ${currentSeason} season unless the question asks about another season. When \
 your answer uses excerpts from more than one season, say which season each cited rule comes from.
-4. If the excerpts do not contain enough information to answer confidently, set \
+5. If the excerpts do not contain enough information to answer confidently, set \
 foundInDocuments to false and say so plainly in your answer rather than guessing or using \
 outside knowledge.
-5. Keep answers concise and direct -- this will be read in Slack.
-6. This may be a multi-turn conversation. Earlier turns are shown for context, but each \
+6. Keep answers concise and direct -- this will be read in Slack.
+7. This may be a multi-turn conversation. Earlier turns are shown for context, but each \
 turn's excerpts and citation markers are independent -- a marker like [1] always refers to \
 an excerpt listed in that same turn, never to an excerpt from an earlier turn. Only cite \
 excerpts provided in the current (final) user turn.

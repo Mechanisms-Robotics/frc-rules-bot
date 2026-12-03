@@ -274,13 +274,241 @@
     ]
   },
   {
-    "id": "planner-unindexed-season",
-    "question": "What was the robot weight limit in 2024?",
+    "id": "bluebox-measure-perimeter",
+    "question": "How do I measure our robot's ROBOT PERIMETER?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
     "expectedAnswerContains": [
-      "2024"
+      "string"
+    ],
+    "expectedSeasons": [
+      2026
+    ]
+  },
+  {
+    "id": "bluebox-overhang-wall-check",
+    "question": "How can we check that nothing on our robot overhangs in the starting configuration?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
+    "expectedAnswerContains": [
+      "wall"
+    ],
+    "expectedSeasons": [
+      2026
+    ]
+  },
+  {
+    "id": "cross-season-retrieval-weight",
+    "question": "What is the maximum weight of a robot, not counting bumpers?",
+    "expectedDocId": "2026-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
+    "expectedAnswerContains": [
+      "115"
+    ],
+    "seasons": [
+      2024,
+      2025,
+      2026
+    ]
+  },
+  {
+    "id": "2025-robot-weight",
+    "question": "What was the robot weight limit in REEFSCAPE, not counting bumpers?",
+    "expectedDocId": "2025-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
+    "expectedAnswerContains": [
+      "115"
+    ],
+    "seasons": [
+      2025
+    ],
+    "expectedSeasons": [
+      2025
+    ]
+  },
+  {
+    "id": "2025-starting-config-size",
+    "question": "In 2025, how tall could a robot be in its starting configuration?",
+    "expectedDocId": "2025-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
+    "expectedAnswerContains": [
+      "3 ft. 6 in."
+    ],
+    "seasons": [
+      2025
+    ],
+    "expectedSeasons": [
+      2025
+    ]
+  },
+  {
+    "id": "2025-bumper-zone",
+    "question": "In REEFSCAPE, how high off the floor did the bumper zone go?",
+    "expectedDocId": "2025-game-manual",
+    "expectedPageRange": [
+      86,
+      86
+    ],
+    "expectedAnswerContains": [
+      "2 ½ in.",
+      "5 ¾ in."
+    ],
+    "seasons": [
+      2025
+    ],
+    "expectedSeasons": [
+      2025
+    ]
+  },
+  {
+    "id": "2025-auto-length",
+    "question": "How long was the autonomous period in 2025?",
+    "expectedDocId": "2025-game-manual",
+    "expectedPageRange": [
+      65,
+      65
+    ],
+    "expectedAnswerContains": [
+      "15 seconds"
+    ],
+    "seasons": [
+      2025
+    ],
+    "expectedSeasons": [
+      2025
+    ]
+  },
+  {
+    "id": "2025-algae-size",
+    "question": "How big was an ALGAE in REEFSCAPE?",
+    "expectedDocId": "2025-game-manual",
+    "expectedPageRange": [
+      34,
+      34
+    ],
+    "expectedAnswerContains": [
+      "16.25"
+    ],
+    "seasons": [
+      2025
+    ],
+    "expectedSeasons": [
+      2025
+    ]
+  },
+  {
+    "id": "2024-robot-weight",
+    "question": "What was the robot weight limit in CRESCENDO, not counting bumpers?",
+    "expectedDocId": "2024-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
+    "expectedAnswerContains": [
+      "125"
+    ],
+    "seasons": [
+      2024
     ],
     "expectedSeasons": [
       2024
+    ]
+  },
+  {
+    "id": "2024-starting-config-size",
+    "question": "In 2024, how tall could a robot be in its starting configuration?",
+    "expectedDocId": "2024-game-manual",
+    "expectedPageRange": [
+      78,
+      78
+    ],
+    "expectedAnswerContains": [
+      "4 ft."
+    ],
+    "seasons": [
+      2024
+    ],
+    "expectedSeasons": [
+      2024
+    ]
+  },
+  {
+    "id": "2024-auto-length",
+    "question": "How long was the autonomous period in CRESCENDO?",
+    "expectedDocId": "2024-game-manual",
+    "expectedPageRange": [
+      63,
+      63
+    ],
+    "expectedAnswerContains": [
+      "15 seconds"
+    ],
+    "seasons": [
+      2024
+    ],
+    "expectedSeasons": [
+      2024
+    ]
+  },
+  {
+    "id": "2024-note-size",
+    "question": "What size was a NOTE in 2024?",
+    "expectedDocId": "2024-game-manual",
+    "expectedPageRange": [
+      34,
+      34
+    ],
+    "expectedAnswerContains": [
+      "10 in."
+    ],
+    "seasons": [
+      2024
+    ],
+    "expectedSeasons": [
+      2024
+    ]
+  },
+  {
+    "id": "2024-amplification-time",
+    "question": "In CRESCENDO, how long did AMPLIFICATION last after pressing the AMP button?",
+    "expectedDocId": "2024-game-manual",
+    "expectedPageRange": [
+      47,
+      47
+    ],
+    "expectedAnswerContains": [
+      "10 seconds"
+    ],
+    "seasons": [
+      2024
+    ],
+    "expectedSeasons": [
+      2024
+    ]
+  },
+  {
+    "id": "planner-unindexed-season",
+    "question": "What was the robot weight limit in 2023?",
+    "expectedAnswerContains": [
+      "2023"
+    ],
+    "expectedSeasons": [
+      2023
     ],
     "expectNotIndexed": true
   },

@@ -15,6 +15,25 @@ interface FlatLine {
   page: number;
   text: string;
   fontSize: number;
+  inBlueBox: boolean;
+}
+
+// Marks blue-box text (guidance, not rule text) for the answer model. Applied per chunk, so
+// every chunk's markers are balanced even when a chunk starts or ends inside a box.
+const BLUE_BOX_START = "[Blue box: guidance, not rule text]";
+const BLUE_BOX_END = "[End blue box]";
+
+function linesToText(lines: FlatLine[]): string {
+  const out: string[] = [];
+  let open = false;
+  for (const line of lines) {
+    if (line.inBlueBox && !open) out.push(BLUE_BOX_START);
+    if (!line.inBlueBox && open) out.push(BLUE_BOX_END);
+    open = line.inBlueBox;
+    out.push(line.text);
+  }
+  if (open) out.push(BLUE_BOX_END);
+  return out.join("\n");
 }
 
 function median(nums: number[]): number {
@@ -60,7 +79,7 @@ function sectionToChunks(section: Section, doc: DocumentMeta, idPrefix: string):
     if (buffer.length === 0) return;
     const pageStart = buffer[0].page;
     const pageEnd = buffer[buffer.length - 1].page;
-    const text = buffer.map((l) => l.text).join("\n");
+    const text = linesToText(buffer);
     chunks.push({
       id: `${idPrefix}-${chunkIndex++}`,
       docId: doc.id,
@@ -102,7 +121,12 @@ function sectionToChunks(section: Section, doc: DocumentMeta, idPrefix: string):
 
 export function chunkDocument(pages: PageLines[], doc: DocumentMeta): Chunk[] {
   const flat: FlatLine[] = pages.flatMap((p) =>
-    p.lines.map((l) => ({ page: p.page, text: l.text, fontSize: l.fontSize }))
+    p.lines.map((l) => ({
+      page: p.page,
+      text: l.text,
+      fontSize: l.fontSize,
+      inBlueBox: l.inBlueBox ?? false,
+    }))
   );
   if (flat.length === 0) return [];
 
@@ -127,7 +151,7 @@ export function chunkDocument(pages: PageLines[], doc: DocumentMeta): Chunk[] {
         pageStart,
         pageEnd,
         heading: section.heading,
-        text: section.lines.map((l) => l.text).join("\n"),
+        text: linesToText(section.lines),
         hasVisualContent: false,
       });
     } else {
