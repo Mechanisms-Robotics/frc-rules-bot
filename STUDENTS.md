@@ -115,8 +115,8 @@ When you ask a question, the planner from step 3 decides which season(s) you mea
   answer says which season each rule comes from.
 
 If you ask about a season the bot doesn't have documents for, it tells you ("I don't have
-the 2024 FRC documents indexed yet") instead of quietly answering with this year's rules.
-Right now only the 2026 documents are loaded.
+the 2023 FRC documents indexed yet") instead of quietly answering with this year's rules.
+Right now it has 2026 (REBUILT), 2025 (REEFSCAPE), and 2024 (CRESCENDO).
 
 The "current season" isn't a setting anyone has to remember to change: it's simply the
 newest season in the documents. When the 2027 manual gets loaded, 2027 becomes the default
@@ -154,8 +154,24 @@ Adding a new Team Update is then just one entry in a metadata file. Nobody has t
 instructions by hand.
 
 Once a season is over, FIRST publishes a final version of the manual with every Team Update
-already folded in, and we switch to just that one document. That's why the 2026 documents
-list has a single entry.
+already folded in, and we switch to just that one document. That's why each season in the
+documents list has a single entry.
+
+### Blue boxes: advice versus the actual rule
+
+If you've read an FRC manual, you've seen the light-blue boxes under many rules. They hold
+warnings, notes, examples, the reasoning behind a rule, and suggested "best practices" for
+following it. The manual itself says blue boxes "do not carry the weight of the actual rule":
+if a blue box and a rule ever disagree, the rule wins. That's a big difference when the
+question is "are we *allowed* to do this?"
+
+The catch is that when a program pulls the text out of a PDF, the box disappears and only the
+words are left, so the bot couldn't tell rule text from blue-box advice. To fix that, ingestion
+also turns every page into a small picture and checks which lines of text sit on a light-blue
+background. Those lines get wrapped in a label like *[Blue box: guidance, not rule text]*
+before they're stored. Claude is told what that label means, so it bases "required" or "not
+allowed" on the rules themselves, and when it uses something from a blue box it says so, e.g.
+"the manual's guidance suggests wrapping a string around the robot…".
 
 ### Why do some answers include a picture?
 

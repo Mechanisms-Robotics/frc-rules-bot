@@ -44,9 +44,11 @@ answers again; the new scopes don't affect it.
 - [ ] 2027 kickoff (January 2027): index the 2027 Kickoff manual, then each Team Update as it
       comes out (see README, *During a season vs. after it*); add 2027 golden questions. 2026
       becomes a prior season automatically
-- [ ] Index 2025 REEFSCAPE and 2024 CRESCENDO (final revised manual of each), add cross-season
-      golden questions, and tune `SEASON_DECAY` / `MIN_PER_SEASON`
-- [ ] Check the deploy bundle size once all three seasons are indexed; move
+- [x] Index 2025 REEFSCAPE and 2024 CRESCENDO (final V13 manual of each) with golden and
+      cross-season questions. `SEASON_DECAY` / `MIN_PER_SEASON` needed no tuning: eval 35/35,
+      and a 2026 question searched across all seasons still ranks 2026 first
+- [x] Mark blue-box text (guidance, not rule text) in chunks and tell the answer model
+- [ ] Deploy bundle is about 83 MB with three seasons (76 MB page images). Move
       `functions/src/data/**` to Git LFS if the repo gets heavy
 
 ## Joint follow-ups with best-bot
@@ -56,4 +58,7 @@ answers again; the new scopes don't affect it.
       `ingest/src/buildIndex.ts`, then rebuild its index and re-run its eval
 - [ ] Upgrade both repos together: `@anthropic-ai/sdk` 1.x (API `2026-10-21`), current Haiku /
       Sonnet models, remove `temperature` (not supported on the new models)
+- [ ] Port blue-box detection to best-bot (`renderAllPagesRgb` in `ingest/src/renderPage.ts`,
+      `ingest/src/extractText.ts`, the markers in `ingest/src/chunk.ts`, and rule 3 of the
+      answer prompt) if BEST manuals use shaded guidance boxes too; check their colors first
 - [ ] Rate-limit and timeout hardening for Anthropic/Voyage calls
